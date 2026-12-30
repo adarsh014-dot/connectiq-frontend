@@ -30,7 +30,7 @@ npm run build    # production build in dist/
 
 ## Screens
 
-- **Login / Signup** – demo auth (stores a token in `localStorage`). Real APIs come on Day 4.
+- **Login / Signup** – real auth. Sends the form to `POST /api/auth/login` or `POST /api/auth/signup`, stores the user and token in `localStorage`.
 - **Home feed** – posts, double-click to like, comments, save.
 - **Explore** – search people, follow, trending posts.
 - **Profile** – own posts and saved posts.
@@ -38,6 +38,7 @@ npm run build    # production build in dist/
 - **Create post** – preview, caption, demo AI caption ideas, share.
 
 The Home page also shows the backend status from `GET /api/health` (connected / offline).
+The backend must be running for Login and Signup to work.
 
 ## Structure
 
@@ -58,5 +59,5 @@ frontend/
 
 ## Note
 
-The course unlocks Day 4+ over the next sessions (auth APIs, posts, chat, AI).
-Until then the UI uses local demo data in `src/utils/mockData.js`.
+The course unlocks Day 4+ over the next sessions (posts, chat, AI).
+Until then the feed and other screens use local demo data in `src/utils/mockData.js`.

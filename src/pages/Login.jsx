@@ -2,33 +2,36 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { login } from '../store/index.js';
+import { api } from '../utils/api.js';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!email.trim() || password.length < 6) {
       setError('Enter a valid email and a password of 6+ characters.');
       return;
     }
-    const name = email.split('@')[0].replace(/[._-]/g, ' ') || 'Priya Sharma';
-    dispatch(
-      login({
-        user: {
-          name: name.replace(/\b\w/g, (c) => c.toUpperCase()),
-          username: email.split('@')[0],
-          email,
-          color: '#0d9488',
-        },
-        token: `demo.${Date.now()}`,
-      })
-    );
-    navigate('/');
+    setLoading(true);
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      dispatch(login({ user: data.user, token: data.token }));
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Login failed. Try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -48,12 +51,11 @@ export default function Login() {
           <span>Password</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
         </label>
-        <button className="btn btn-primary full" type="submit">Log in</button>
+        <button className="btn btn-primary full" type="submit" disabled={loading}>
+          {loading ? 'Logging in…' : 'Log in'}
+        </button>
         <p className="muted center small">
           No account? <Link to="/signup">Sign up</Link>
-        </p>
-        <p className="note">
-          UI demo login. The real Signup/Login APIs arrive on Day 4 of the internship.
         </p>
       </form>
     </div>

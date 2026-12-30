@@ -2,17 +2,20 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { login } from '../store/index.js';
+import { api } from '../utils/api.js';
 
 export default function Signup() {
   const [form, setForm] = useState({ name: '', username: '', email: '', password: '' });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!form.name.trim() || !form.username.trim() || !form.email.trim()) {
       setError('Please fill all the fields.');
       return;
@@ -21,18 +24,24 @@ export default function Signup() {
       setError('Password must be 6+ characters.');
       return;
     }
-    dispatch(
-      login({
-        user: {
+    setLoading(true);
+    try {
+      const data = await api('/api/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify({
           name: form.name.trim(),
           username: form.username.trim().toLowerCase(),
           email: form.email.trim(),
-          color: '#7c3aed',
-        },
-        token: `demo.${Date.now()}`,
-      })
-    );
-    navigate('/');
+          password: form.password,
+        }),
+      });
+      dispatch(login({ user: data.user, token: data.token }));
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Signup failed. Try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -60,7 +69,9 @@ export default function Signup() {
           <span>Password</span>
           <input type="password" value={form.password} onChange={set('password')} placeholder="6+ characters" />
         </label>
-        <button className="btn btn-primary full" type="submit">Sign up</button>
+        <button className="btn btn-primary full" type="submit" disabled={loading}>
+          {loading ? 'Creating account…' : 'Sign up'}
+        </button>
         <p className="muted center small">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
