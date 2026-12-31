@@ -57,7 +57,8 @@ frontend/
    └─ utils/            # api.js (backend helper), mockData.js (demo data)
 ```
 
-## Note
+## Status (31 Dec 2026)
 
-The course unlocks Day 4+ over the next sessions (posts, chat, AI).
-Until then the feed and other screens use local demo data in `src/utils/mockData.js`.
+- Login and Signup call the real backend auth API (`POST /api/auth/signup`, `POST /api/auth/login`), store the user and token in `localStorage`, and are protected by the auth guard.
+- The Home page shows live backend status from `GET /api/health`.
+- Feed, Explore, Profile, Messages and Create post still use local demo data in `src/utils/mockData.js` until the internship covers those sessions.
